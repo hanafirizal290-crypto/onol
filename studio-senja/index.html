@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Senja – Web yang hidup sepanjang hari</title>
+<style>
+  :root {
+    --fg: #2a1a24; --line: rgba(42,26,36,.3);
+    --a: #ffe3b0; --b: #ff9f7a; --h: #e0907a; --o: #ffcf70;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans: "Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  body.malam { --fg: #fdf6ff; --line: rgba(253,246,255,.3); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); color: var(--fg); line-height: 1.65; transition: color .5s; background: var(--b); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+
+  /* Langit */
+  #langit { position: fixed; inset: 0; z-index: -4; background: linear-gradient(var(--a), var(--b)); }
+  #bintang { position: fixed; inset: 0; z-index: -3; opacity: 0; pointer-events: none; }
+  #benda { position: fixed; z-index: -2; width: clamp(90px, 14vw, 170px); aspect-ratio: 1; border-radius: 50%;
+    background: var(--o); box-shadow: 0 0 60px 20px var(--o), 0 0 160px 60px color-mix(in srgb, var(--o) 40%, transparent);
+    left: 68vw; top: 14vh; will-change: transform; }
+  #bukit { position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; z-index: -1; display: block; width: 100%; }
+  #bukit path { fill: var(--h); }
+
+  /* Jam */
+  #jam { position: fixed; right: 1.2rem; top: 50%; transform: translateY(-50%); z-index: 5; text-align: center;
+    font-family: var(--serif); font-size: .95rem; line-height: 1.2; }
+  #jam b { display: block; font-size: 1.5rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 6; }
+  nav { display: flex; justify-content: space-between; align-items: center; height: 64px; max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+  .logo { font-family: var(--serif); font-size: 1.4rem; font-style: italic; text-decoration: none; }
+  nav ul { display: flex; gap: 1.6rem; list-style: none; }
+  nav ul a { text-decoration: none; font-size: .95rem; padding-bottom: 2px; border-bottom: 1px solid transparent; }
+  nav ul a:hover { border-color: currentColor; }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; align-items: center; padding: 6rem 0 12vh; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 8vw, 5.8rem); line-height: 1.02; letter-spacing: -.02em; max-width: 11em; }
+  .hero p { max-width: 30rem; margin: 1.6rem 0 2rem; font-size: 1.1rem; }
+  .tombol { display: inline-block; padding: .8rem 1.6rem; border: 1.5px solid currentColor; border-radius: 999px; text-decoration: none; font-weight: 600; margin-right: .6rem; transition: background .25s, color .25s; }
+  .tombol:hover { background: var(--fg); color: var(--b); }
+  body.malam .tombol:hover { color: #0e1238; }
+
+  section { padding: 7rem 0; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; margin-bottom: 2.5rem; max-width: 14em; }
+
+  /* Karya */
+  .karya { list-style: none; border-top: 1px solid var(--line); }
+  .karya li { border-bottom: 1px solid var(--line); }
+  .karya a { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 1.5rem; align-items: baseline; padding: 1.8rem .5rem; text-decoration: none; transition: padding .3s; }
+  .karya a:hover { padding-left: 1.5rem; }
+  .karya h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.1; }
+  .karya p { font-size: .98rem; }
+  .karya small { font-size: .9rem; opacity: .85; white-space: nowrap; }
+
+  /* Proses */
+  .proses { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2rem; counter-reset: l; }
+  .proses li { counter-increment: l; border-top: 1.5px solid currentColor; padding-top: 1rem; }
+  .proses li::before { content: counter(l); font-family: var(--serif); font-size: 2.6rem; display: block; line-height: 1; margin-bottom: .6rem; }
+  .proses h3 { font-size: 1.15rem; margin-bottom: .3rem; }
+
+  /* Kontak */
+  form { display: grid; gap: 1.1rem; max-width: 520px; }
+  label { font-size: .95rem; font-weight: 600; display: grid; gap: .35rem; }
+  input, textarea { font: inherit; color: inherit; background: rgba(255,255,255,.12); border: 1.5px solid var(--line); border-radius: 12px; padding: .8rem 1rem; backdrop-filter: blur(6px); }
+  input::placeholder, textarea::placeholder { color: inherit; opacity: .55; }
+  button.tombol { background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; justify-self: start; }
+  #status { min-height: 1.6rem; margin-top: 1rem; font-weight: 600; }
+  footer { padding: 3rem 0 26vh; font-size: .9rem; }
+
+  @media (max-width: 720px) {
+    .karya a { grid-template-columns: 1fr; gap: .4rem; }
+    #jam { top: auto; bottom: 1rem; transform: none; right: 1rem; }
+    nav ul { gap: .9rem; } nav ul a { font-size: .85rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="langit"></div>
+<canvas id="bintang"></canvas>
+<div id="benda" aria-hidden="true"></div>
+<svg id="bukit" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 220V120C90 70 180 60 280 100s190 90 300 40 170-95 290-55 220 80 330 30V220Z"/>
+</svg>
+
+<div id="jam" aria-live="off">sekarang<b id="jamAngka">05.40</b></div>
+
+<header>
+  <nav>
+    <a class="logo" href="#atas">Studio Senja</a>
+    <ul>
+      <li><a href="#karya">Karya</a></li>
+      <li><a href="#proses">Cara kerja</a></li>
+      <li><a href="#kontak">Kontak</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="atas">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Web yang hidup dari pagi sampai malam.</h1>
+        <p>Studio Senja merancang dan membangun website untuk usaha kecil dan komunitas. Gulir halaman ini dan lihat harinya berganti.</p>
+        <a class="tombol" href="#karya">Lihat karya</a>
+        <a class="tombol" href="#kontak">Ngobrol dulu</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="karya">
+    <div class="wrap">
+      <h2>Tiga situs yang baru kami selesaikan.</h2>
+      <ul class="karya">
+        <li><a href="#kontak"><h3>Kopi Pagi</h3><p>Menu dan pemesanan online untuk kedai kopi di dekat pasar.</p><small>Toko · 2026</small></a></li>
+        <li><a href="#kontak"><h3>Tanam</h3><p>Katalog tanaman hias dengan panduan merawat untuk setiap jenis.</p><small>Katalog · 2026</small></a></li>
+        <li><a href="#kontak"><h3>Arsip Tepi</h3><p>Galeri foto pesisir yang dikumpulkan warga selama sepuluh tahun.</p><small>Galeri · 2025</small></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="proses">
+    <div class="wrap">
+      <h2>Dari obrolan sampai situs tayang.</h2>
+      <ol class="proses">
+        <li><h3>Ngobrol</h3><p>Kami dengar kebutuhan dan siapa yang akan memakai situsnya.</p></li>
+        <li><h3>Rancang</h3><p>Anda melihat contoh tampilan dan memilih yang paling cocok.</p></li>
+        <li><h3>Bangun</h3><p>Situs dibuat cepat, nyaman di HP, dan mudah Anda ubah sendiri.</p></li>
+        <li><h3>Tayang</h3><p>Kami pasang di internet dan mengajari Anda mengelolanya.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="kontak">
+    <div class="wrap">
+      <h2>Punya ide? Ceritakan kepada kami.</h2>
+      <form id="form">
+        <label>Nama<input type="text" id="nama" required placeholder="Nama Anda"></label>
+        <label>Email<input type="email" id="email" required placeholder="nama@email.com"></label>
+        <label>Ceritakan kebutuhan Anda<textarea id="isi" rows="4" required placeholder="Contoh: saya ingin website untuk toko kue saya"></textarea></label>
+        <button class="tombol" type="submit">Kirim pesan</button>
+      </form>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">© <span id="th"></span> Studio Senja. Dibuat dengan HTML, CSS, dan sedikit JavaScript.</div></footer>
+
+<script>
+(function () {
+  var root = document.documentElement, body = document.body;
+  var benda = document.getElementById('benda');
+  var cv = document.getElementById('bintang'), cx = cv.getContext('2d');
+  var jam = document.getElementById('jamAngka');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var stops = [
+    { p: 0,   a: '#ffe3b0', b: '#ff9f7a', h: '#e0907a', o: '#ffcf70' },
+    { p: .35, a: '#b8527a', b: '#5a3a8c', h: '#3a2358', o: '#ff8a4d' },
+    { p: .65, a: '#2a2060', b: '#0e1238', h: '#0a0c24', o: '#e9edff' },
+    { p: 1,   a: '#060920', b: '#141a45', h: '#03040f', o: '#f4f6ff' }
+  ];
+  function hex(c) { return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }); }
+  function mix(c1, c2, t) {
+    var x = hex(c1), y = hex(c2);
+    return 'rgb(' + x.map(function (v, i) { return Math.round(v + (y[i] - v) * t); }).join(',') + ')';
+  }
+  function warna(p, k) {
+    for (var i = 0; i < stops.length - 1; i++) {
+      if (p <= stops[i + 1].p) {
+        var t = (p - stops[i].p) / (stops[i + 1].p - stops[i].p);
+        return mix(stops[i][k], stops[i + 1][k], t);
+      }
+    }
+    return stops[stops.length - 1][k];
+  }
+
+  var bintang = [];
+  function ukuran() {
+    cv.width = innerWidth; cv.height = innerHeight;
+    bintang = [];
+    for (var i = 0; i < 170; i++) bintang.push({ x: Math.random() * cv.width, y: Math.random() * cv.height * .8, r: Math.random() * 1.4 + .3, f: Math.random() * 6 });
+  }
+  var progres = 0;
+  function gambar(t) {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    bintang.forEach(function (s) {
+      var a = reduce ? .8 : .5 + .5 * Math.sin(t / 700 + s.f);
+      cx.globalAlpha = a; cx.fillStyle = '#fff';
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill();
+    });
+  }
+  function loop(t) { if (progres > .3) gambar(t); requestAnimationFrame(loop); }
+
+  var mx = 0;
+  function perbarui() {
+    var maks = document.documentElement.scrollHeight - innerHeight;
+    progres = maks > 0 ? Math.min(1, Math.max(0, scrollY / maks)) : 0;
+    root.style.setProperty('--a', warna(progres, 'a'));
+    root.style.setProperty('--b', warna(progres, 'b'));
+    root.style.setProperty('--h', warna(progres, 'h'));
+    root.style.setProperty('--o', warna(progres, 'o'));
+    cv.style.opacity = Math.max(0, Math.min(1, (progres - .4) / .3));
+    body.classList.toggle('malam', progres > .22);
+
+    var y = progres < .5 ? 14 + (progres / .5) * 66 : 80 - ((progres - .5) / .5) * 66;
+    benda.style.transform = 'translate(' + mx + 'px,' + (y - 14) + 'vh)';
+
+    var menit = Math.round(340 + progres * 1010);
+    var j = Math.floor(menit / 60), m = menit % 60;
+    jam.textContent = (j < 10 ? '0' : '') + j + '.' + (m < 10 ? '0' : '') + m;
+    if (reduce) gambar(0);
+  }
+
+  addEventListener('scroll', perbarui, { passive: true });
+  addEventListener('resize', function () { ukuran(); perbarui(); });
+  if (!reduce) addEventListener('mousemove', function (e) { mx = (e.clientX / innerWidth - .5) * -30; perbarui(); });
+
+  ukuran(); perbarui();
+  if (!reduce) requestAnimationFrame(loop);
+
+  document.getElementById('th').textContent = new Date().getFullYear();
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('status').textContent = 'Terima kasih, ' + document.getElementById('nama').value + '. Pesan Anda sudah terkirim.';
+    this.reset();
+  });
+})();
+</script>
+
+<script>
+/* Efek tambahan: awan, bintang jatuh, cahaya kursor */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sentuh = window.matchMedia('(pointer: coarse)').matches;
+
+  function progres() {
+    var maks = document.documentElement.scrollHeight - innerHeight;
+    return maks > 0 ? Math.min(1, Math.max(0, scrollY / maks)) : 0;
+  }
+
+  /* Gaya */
+  var css = document.createElement('style');
+  css.textContent =
+    '.awan{position:fixed;z-index:-2;border-radius:50%;background:#fff;filter:blur(26px);pointer-events:none;left:-40vw}' +
+    '@keyframes lewat{from{transform:translateX(0)}to{transform:translateX(160vw)}}' +
+    '#cahaya{position:fixed;left:0;top:0;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;' +
+    'pointer-events:none;z-index:4;opacity:0;transition:opacity .4s;' +
+    'background:radial-gradient(circle,rgba(255,214,140,.30),rgba(255,214,140,0) 65%)}' +
+    '#jatuh{position:fixed;inset:0;z-index:-3;pointer-events:none}';
+  document.head.appendChild(css);
+
+  /* 1. Awan melayang (terlihat saat pagi) */
+  var awan = [];
+  [[12, 260, 70, 70], [28, 340, 90, 110], [8, 200, 55, 150], [38, 300, 80, 40]].forEach(function (a) {
+    var d = document.createElement('div');
+    d.className = 'awan';
+    d.style.cssText = 'top:' + a[0] + 'vh;width:' + a[1] + 'px;height:' + a[2] + 'px;' +
+      (reduce ? 'left:' + (a[3] % 80) + 'vw;' : 'animation:lewat ' + (a[3] + 90) + 's linear infinite;animation-delay:-' + a[3] + 's;');
+    document.body.appendChild(d);
+    awan.push(d);
+  });
+
+  /* 2. Bintang jatuh (terlihat saat malam) */
+  var cv = document.createElement('canvas');
+  cv.id = 'jatuh';
+  document.body.appendChild(cv);
+  var cx = cv.getContext('2d');
+  var jatuh = [], berikut = 0;
+
+  function ukuran() { cv.width = innerWidth; cv.height = innerHeight; }
+  ukuran();
+  addEventListener('resize', ukuran);
+
+  function loop(t) {
+    var p = progres();
+    cx.clearRect(0, 0, cv.width, cv.height);
+    if (p > .55 && t > berikut) {
+      jatuh.push({
+        x: Math.random() * cv.width * .9 + cv.width * .1,
+        y: Math.random() * cv.height * .35,
+        v: 9 + Math.random() * 6, umur: 0
+      });
+      berikut = t + 1500 + Math.random() * 3500;
+    }
+    jatuh = jatuh.filter(function (s) { return s.umur < 60; });
+    jatuh.forEach(function (s) {
+      var dx = -s.v * .9, dy = s.v * .5;
+      s.x += dx; s.y += dy; s.umur++;
+      var a = 1 - s.umur / 60;
+      var g = cx.createLinearGradient(s.x, s.y, s.x - dx * 9, s.y - dy * 9);
+      g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      cx.strokeStyle = g; cx.lineWidth = 2; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(s.x, s.y); cx.lineTo(s.x - dx * 9, s.y - dy * 9); cx.stroke();
+    });
+    requestAnimationFrame(loop);
+  }
+  if (!reduce) requestAnimationFrame(loop);
+
+  /* 3. Cahaya mengikuti kursor */
+  var cahaya = document.createElement('div');
+  cahaya.id = 'cahaya';
+  if (!sentuh) document.body.appendChild(cahaya);
+  var tx = 0, ty = 0, cxp = 0, cyp = 0;
+  addEventListener('mousemove', function (e) { tx = e.clientX; ty = e.clientY; cahaya.style.opacity = 1; });
+  document.addEventListener('mouseleave', function () { cahaya.style.opacity = 0; });
+  function ikut() {
+    cxp += (tx - cxp) * .12; cyp += (ty - cyp) * .12;
+    cahaya.style.transform = 'translate(' + cxp + 'px,' + cyp + 'px)';
+    requestAnimationFrame(ikut);
+  }
+  if (!sentuh) ikut();
+
+  /* Atur awan sesuai waktu */
+  function atur() {
+    var p = progres();
+    var o = Math.max(0, Math.min(.85, 1 - p * 2.4));
+    awan.forEach(function (d) { d.style.opacity = o; });
+  }
+  addEventListener('scroll', atur, { passive: true });
+  atur();
+})();
+</script>
+</body>
+</html>
